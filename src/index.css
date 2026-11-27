@@ -1,25 +1,90 @@
-@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
 
 @import "tailwindcss";
 
 @theme {
     --font-mono: "JetBrains Mono", ui-monospace, monospace;
-    --font-sans: "IBM Plex Sans", ui-sans-serif, sans-serif;
+    --font-sans: "Bricolage Grotesque", ui-sans-serif, sans-serif;
 
-    /* Design tokens — contrast-verified against #0F172A/#1E293B (see
-       PORTFOLIO_V2_PLAN.md §4 and the verification script run before writing this). */
-    --color-bg: #0f172a;
-    --color-surface: #1e293b;
-    --color-muted: #272f42;
-    --color-border: #475569;
-    --color-fg: #f8fafc;
-    --color-fg-muted: #94a3b8;
-    --color-accent: #22c55e;
-    /* Secondary "instrument panel" accent — HUD lines, glows, data-flow, depth.
-       Green stays primary; cyan is decorative + used only where contrast-verified. */
-    --color-accent-2: #22d3ee;
-    --color-warn: #f59e0b;
-    --color-destructive: #ef4444;
+    /* "Departures board" — default ground is cool paper. Dark and cobalt bands
+       re-declare these same variables on a wrapper (.band-ink / .band-cobalt),
+       so every component below recolours itself without knowing which band
+       it sits in. Contrast ratios are noted per pair. */
+    --color-bg: #eef1f6;
+    --color-surface: #ffffff;
+    --color-muted: #e1e6f0;
+    --color-border: #b4bfd6;
+    --color-fg: #0a1022; /* 16.9:1 on bg */
+    --color-fg-muted: #46516f; /* 6.9:1 on bg */
+    --color-accent: #0a3cff; /* cobalt: 6.5:1 on bg */
+    --color-accent-2: #b84a00; /* signal orange, 4.9:1 on bg */
+    --color-warn: #b45309;
+    --color-destructive: #c81e1e;
+}
+
+/* Bands: full-bleed grounds that change the palette for everything inside. */
+.band-cobalt,
+.band-ink,
+.band-amber,
+.band-paper {
+    background: var(--color-bg);
+    color: var(--color-fg);
+}
+/* Paper declares its own tokens so it can also sit inside an ink band
+   (the Stack section's middle card) instead of inheriting the dark ones. */
+.band-paper {
+    --color-bg: #eef1f6;
+    --color-surface: #ffffff;
+    --color-muted: #e1e6f0;
+    --color-border: #b4bfd6;
+    --color-fg: #0a1022;
+    --color-fg-muted: #46516f;
+    --color-accent: #0a3cff;
+    --color-accent-2: #b84a00;
+    --color-warn: #b45309;
+}
+.band-cobalt {
+    --color-bg: #0a3cff;
+    --color-surface: #2552ff;
+    --color-muted: #1a49ff;
+    --color-border: #7a98ff;
+    --color-fg: #ffffff; /* 7.3:1 on bg */
+    --color-fg-muted: #d6e0ff; /* 5.6:1 on bg */
+    --color-accent: #ffc21a; /* signal amber: 4.7:1 on bg */
+    --color-accent-2: #ffffff;
+    --color-warn: #ffc21a;
+}
+.band-amber {
+    --color-bg: #ffb400;
+    --color-surface: #ffc233;
+    --color-muted: #ffc233;
+    --color-border: #0a1022;
+    --color-fg: #0a1022; /* 10.4:1 on bg */
+    --color-fg-muted: #3d2f00; /* 8.6:1 on bg */
+    --color-accent: #0a1022;
+    --color-accent-2: #0a1022;
+    --color-warn: #0a1022;
+}
+.band-ink {
+    --color-bg: #0a1022;
+    --color-surface: #131b33;
+    --color-muted: #1b2544;
+    --color-border: #3a476b;
+    --color-fg: #eef1f6; /* 16.2:1 on bg */
+    --color-fg-muted: #9aa6c6; /* 7.4:1 on bg */
+    --color-accent: #ffb400; /* 10.1:1 on bg */
+    --color-accent-2: #7fa0ff;
+    --color-warn: #ffb400;
+}
+
+/* Display type: the width axis of Bricolage Grotesque, pulled narrow so a long
+   name can run edge to edge without shrinking. */
+@utility display {
+    font-family: var(--font-sans);
+    font-stretch: 76%;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 0.88;
 }
 
 html,
@@ -70,7 +135,8 @@ html.lenis body {
 }
 
 @utility mono {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
 }
 
 @utility status-dot {
@@ -108,10 +174,7 @@ html.lenis body {
 }
 .hud-frame::before,
 .hud-frame::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
+    content: none; /* corner brackets retired in the redesign */
 }
 .hud-frame::before {
     background:
@@ -129,9 +192,8 @@ html.lenis body {
 }
 
 .glass {
-    background: color-mix(in srgb, var(--color-surface) 45%, transparent);
-    backdrop-filter: blur(8px);
-    border: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
 }
 
 /* Corner brackets (from .hud-frame) that stay hidden until the parent .group
@@ -180,13 +242,13 @@ html.lenis body {
 }
 
 .glow-accent {
-    box-shadow: 0 0 26px -8px color-mix(in srgb, var(--color-accent) 55%, transparent);
+    box-shadow: none;
 }
 .glow-cyan {
-    box-shadow: 0 0 26px -8px color-mix(in srgb, var(--color-accent-2) 55%, transparent);
+    box-shadow: none;
 }
 .text-glow-cyan {
-    text-shadow: 0 0 34px color-mix(in srgb, var(--color-accent-2) 22%, transparent);
+    text-shadow: none;
 }
 
 /* Slow diagonal light-sweep that rides over the background grid (used by
@@ -290,7 +352,50 @@ html.lenis body {
     animation: toast-in 0.3s ease-out;
 }
 
+/* Stack tooltip entrance: vertical only, so it works whichever side it aligns to. */
+@keyframes tooltip-pop {
+    from { opacity: 0; transform: translateY(4px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.tooltip-pop {
+    animation: tooltip-pop 0.15s ease-out;
+}
+
+/* Stack pills: the logo does a quick wiggle when its pill is hovered or focused. */
+@keyframes logo-wiggle {
+    0% { transform: rotate(0) scale(1); }
+    30% { transform: rotate(-14deg) scale(1.2); }
+    60% { transform: rotate(10deg) scale(1.2); }
+    100% { transform: rotate(0) scale(1); }
+}
+.stack-pill:hover .stack-logo,
+.stack-pill:focus-within .stack-logo {
+    animation: logo-wiggle 0.55s ease-in-out;
+}
+
+/* Mode switch (ModeTransition.jsx): recruiter cover rises like a sheet of
+   paper and leaves upward; the developer terminal drops in and leaves downward. */
+@keyframes mode-in-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes mode-out-up { from { transform: translateY(0); } to { transform: translateY(-100%); } }
+@keyframes mode-in-down { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+@keyframes mode-out-down { from { transform: translateY(0); } to { transform: translateY(100%); } }
+.mode-in-up { animation: mode-in-up 0.65s cubic-bezier(0.65, 0, 0.35, 1) both; }
+.mode-out-up { animation: mode-out-up 0.65s cubic-bezier(0.65, 0, 0.35, 1) both; }
+.mode-in-down { animation: mode-in-down 0.65s cubic-bezier(0.65, 0, 0.35, 1) both; }
+.mode-out-down { animation: mode-out-down 0.65s cubic-bezier(0.65, 0, 0.35, 1) both; }
+
+/* Recruiter cover: each line settles in. */
+@keyframes mode-line { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.mode-line { opacity: 0; animation: mode-line 0.6s ease-out both; }
+
+/* Developer cover: each line types out left to right. */
+@keyframes mode-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.mode-type { clip-path: inset(0 100% 0 0); animation: mode-type 0.6s steps(28, end) both; }
+
 @media (prefers-reduced-motion: reduce) {
+    .tooltip-pop,
+    .stack-pill:hover .stack-logo,
+    .stack-pill:focus-within .stack-logo,
     .ambient-glow,
     .type-caret,
     .status-pulse::before,

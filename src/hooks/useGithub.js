@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react';
 import { profile } from '#content/profile.js';
+import snapshot from '#content/github-snapshot.json';
 
 // One shared GitHub data source for the whole site (live tile, KPI repo count,
-// activity feed). Fetched once, degrades to `status: "error"` on failure —
-// every consumer must render a real fallback, never a blank/broken state.
+// activity feed). It starts from a build-time snapshot (scripts/github-snapshot.mjs)
+// so nothing is ever blank, then swaps in live data when GitHub answers. When the
+// browser is rate-limited, the snapshot simply stays on screen.
 const useGithub = () => {
-    const [state, setState] = useState({ status: 'loading', profile: null, repos: [], events: [] });
+    const [state, setState] = useState({
+        status: 'ready',
+        profile: snapshot.profile,
+        repos: snapshot.repos,
+        events: snapshot.events,
+    });
 
     useEffect(() => {
         let cancelled = false;
@@ -36,7 +43,8 @@ const useGithub = () => {
                     events: Array.isArray(eventsData) ? eventsData : [],
                 });
             } catch {
-                if (!cancelled) setState((prev) => ({ ...prev, status: 'error' }));
+                // keep showing the snapshot; stale data beats an empty section
+                if (!cancelled) setState((prev) => prev);
             }
         };
 

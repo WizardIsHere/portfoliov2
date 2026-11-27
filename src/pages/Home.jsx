@@ -23,12 +23,12 @@ const Home = () => {
                 ) : (
                     <>
                         <Hero />
-                        <KpiStrip />
-                        <Services />
+                        <div className="band-ink"><KpiStrip /></div>
+                        <div className="band-paper"><Services /></div>
                         <StackMap />
-                        <Changelog />
-                        <LiveActivity />
-                        <Contact />
+                        <div className="band-paper"><Changelog /></div>
+                        <div className="band-ink"><LiveActivity /></div>
+                        <div className="band-cobalt"><Contact /></div>
                     </>
                 )}
             </main>

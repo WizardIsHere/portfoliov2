@@ -17,7 +17,7 @@ const levelFor = (count) => (count === 0 ? 0 : count <= 1 ? 1 : count <= 3 ? 2 :
 const Stat = ({ value, label }) => (
     <div className="flex flex-col justify-center bg-surface/30 px-3 py-2.5">
         <span className="text-lg font-bold tabular-nums leading-none text-fg">{value}</span>
-        <span className="mt-1 text-[10px] uppercase tracking-wider text-fg-muted">{label}</span>
+        <span className="mt-1 text-xs text-fg-muted">{label}</span>
     </div>
 );
 
@@ -81,7 +81,7 @@ const GithubHeatmap = ({ events }) => {
                         </div>
                     ))}
                 </div>
-                <div className="mono mt-2.5 flex items-center gap-1.5 text-[10px] text-fg-muted/60">
+                <div className="mono mt-2.5 flex items-center gap-1.5 text-xs text-fg-muted/60">
                     <span className="mr-1">{startLabel}</span>
                     <span className="ml-auto mr-1">less</span>
                     {LEVEL_CLASS.map((c, i) => (
@@ -111,7 +111,7 @@ const ActivityLine = ({ event }) => {
     const sha = (event.payload?.head || '').slice(0, 7);
 
     return (
-        <li className="mono flex items-center gap-2.5 text-[13px]">
+        <li className="mono flex items-center gap-2.5 text-base">
             <GitCommitHorizontal size={14} className="shrink-0 text-accent" />
             <span className="min-w-0 flex-1 truncate text-fg-muted">
                 pushed to <span className="text-fg">{repo}</span>
@@ -124,26 +124,28 @@ const ActivityLine = ({ event }) => {
 };
 
 const LiveActivity = () => {
-    const { status, events, repos } = useGithub();
+    const { status, events, repos, profile: githubProfile } = useGithub();
     const pushEvents = events.filter((e) => e.type === 'PushEvent').slice(0, 6);
+    // A heatmap of zeros reads as broken, not honest: with no public events, lead with the repos instead.
+    const noActivity = status === 'ready' && events.length === 0;
 
     return (
         <section id="activity" aria-label="Live activity" className="border-b border-border/60 py-16 sm:py-20">
-            <div className="mx-auto mb-8 max-w-5xl px-5">
-                <h2 className="mono mb-1 flex items-center gap-2 text-xs uppercase tracking-wider text-accent">
-                    ~/activity/heatmap
-                    {status === 'ready' && (
-                        <span className="mono inline-flex items-center gap-1.5 rounded border border-accent-2/40 bg-accent-2/10 px-1.5 py-0.5 text-[9px] text-accent-2">
+            <div className="mx-auto mb-8 max-w-7xl px-5">
+                <h2 className="display mb-4 flex flex-wrap items-center gap-4 text-[clamp(2.75rem,7vw,6.5rem)] text-fg">
+                    {noActivity ? 'Repositories' : 'Activity'}
+                    {status === 'ready' && !noActivity && (
+                        <span className="mono inline-flex items-center gap-2 rounded-full border border-accent-2/50 px-3 py-1 text-xs font-semibold tracking-normal text-accent-2">
                             <span className="status-dot relative bg-accent-2">
                                 <span className="status-pulse absolute inset-0" aria-hidden="true" />
                             </span>
-                            LIVE
+                            Live
                         </span>
                     )}
                 </h2>
-                <p className="mb-4 text-fg-muted">{HEATMAP_DAYS} days of public GitHub activity, live.</p>
+                <p className="mb-4 text-fg-muted">{noActivity ? 'Recently updated public repositories.' : `${HEATMAP_DAYS} days of public GitHub activity, live.`}</p>
 
-                <div className="glass rounded-lg p-4">
+                <div className={`glass rounded-lg p-4 ${noActivity ? 'hidden' : ''}`}>
                     {status === 'ready' ? (
                         <GithubHeatmap events={events} />
                     ) : (
@@ -152,9 +154,10 @@ const LiveActivity = () => {
                 </div>
             </div>
 
-            <div className="mx-auto grid max-w-5xl gap-6 px-5 sm:grid-cols-2">
+            <div className={`mx-auto grid max-w-7xl gap-6 px-5 ${status === 'ready' && pushEvents.length === 0 ? '' : 'sm:grid-cols-2'}`}>
+                {!(status === 'ready' && pushEvents.length === 0) && (
                 <div>
-                    <h2 className="mono mb-1 text-xs uppercase tracking-wider text-accent">~/activity</h2>
+                    <h3 className="mb-1 text-2xl font-bold tracking-tight text-fg">Recent pushes</h3>
                     <p className="mb-4 text-fg-muted">Pulled live from the GitHub events API — not a static list.</p>
 
                     <div className="glass rounded-lg p-4">
@@ -179,36 +182,52 @@ const LiveActivity = () => {
                         )}
                     </div>
                 </div>
+                )}
 
                 <div>
-                    <h2 className="mono mb-1 text-xs uppercase tracking-wider text-accent">~/repos</h2>
-                    <p className="mb-4 text-fg-muted">Recently updated public repositories.</p>
+                    <h3 className={`mb-1 text-2xl font-bold tracking-tight text-fg ${noActivity ? 'sr-only' : ''}`}>Repositories</h3>
+                    <p className={`mb-4 text-fg-muted ${noActivity ? 'hidden' : ''}`}>Recently updated public repositories.</p>
 
-                    <div className="glass rounded-lg p-4">
+                    <div>
                         {status !== 'ready' && (
                             <p className="mono text-xs text-fg-muted">
                                 {status === 'error' ? 'Unavailable — see GitHub directly.' : 'fetching…'}
                             </p>
                         )}
                         {status === 'ready' && (
-                            <ul className="divide-y divide-border/40">
-                                {repos.slice(0, 5).map((repo) => (
-                                    <li key={repo.id}>
-                                        <a
-                                            href={repo.html_url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="mono flex min-h-11 items-center justify-between gap-3 text-[13px] text-fg-muted hover:text-fg"
-                                        >
-                                            <span className="truncate text-fg">{repo.name}</span>
-                                            <span className="flex shrink-0 items-center gap-1">
-                                                <Star size={12} />
-                                                {repo.stargazers_count}
-                                            </span>
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
+                            <>
+                                <ul className={`grid gap-4 ${noActivity ? 'sm:grid-cols-2 lg:grid-cols-3' : ''}`}>
+                                    {repos.slice(0, 6).map((repo) => (
+                                        <li key={repo.id}>
+                                            <a
+                                                href={repo.html_url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="group flex min-h-28 flex-col justify-between gap-6 rounded-2xl border border-border bg-surface p-6 transition-transform duration-300 hover:-translate-y-0.5"
+                                            >
+                                                <span className="break-words text-2xl font-bold leading-tight tracking-tight text-fg">{repo.name}</span>
+                                                <span className="flex items-center justify-between text-sm text-fg-muted">
+                                                    <span className="flex items-center gap-1.5">
+                                                        <Star size={14} />
+                                                        {repo.stargazers_count}
+                                                    </span>
+                                                    <span className="font-semibold text-accent group-hover:underline">Open on GitHub ↗</span>
+                                                </span>
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                                {githubProfile?.public_repos > repos.slice(0, 6).length && (
+                                    <a
+                                        href="https://github.com/WizardIsHere?tab=repositories"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="mt-6 inline-flex min-h-12 items-center rounded-full border border-border px-5 text-sm font-semibold text-fg transition-colors hover:border-fg"
+                                    >
+                                        See all {githubProfile.public_repos} repositories ↗
+                                    </a>
+                                )}
+                            </>
                         )}
                     </div>
                 </div>

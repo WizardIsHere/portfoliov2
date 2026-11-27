@@ -1,0 +1,45 @@
+{
+  "fetchedAt": "2026-11-27T21:03:31.442Z",
+  "profile": {
+    "public_repos": 49
+  },
+  "repos": [
+    {
+      "id": 618874609,
+      "name": "admin_dashboard_v_2",
+      "html_url": "https://github.com/WizardIsHere/admin_dashboard_v_2",
+      "stargazers_count": 4
+    },
+    {
+      "id": 1305715616,
+      "name": "portfoliov2",
+      "html_url": "https://github.com/WizardIsHere/portfoliov2",
+      "stargazers_count": 0
+    },
+    {
+      "id": 1124892479,
+      "name": "portfolio",
+      "html_url": "https://github.com/WizardIsHere/portfolio",
+      "stargazers_count": 0
+    },
+    {
+      "id": 1286320820,
+      "name": "shortlistai",
+      "html_url": "https://github.com/WizardIsHere/shortlistai",
+      "stargazers_count": 0
+    },
+    {
+      "id": 426727837,
+      "name": "older_portfolio",
+      "html_url": "https://github.com/WizardIsHere/older_portfolio",
+      "stargazers_count": 0
+    },
+    {
+      "id": 1022975038,
+      "name": "draftly-ai",
+      "html_url": "https://github.com/WizardIsHere/draftly-ai",
+      "stargazers_count": 0
+    }
+  ],
+  "events": []
+}

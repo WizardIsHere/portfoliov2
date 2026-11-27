@@ -1,152 +1,136 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useGSAP } from '@gsap/react';
+import React, { useRef, useState } from 'react';
 import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Boxes, Cloud, Code2, Database, Eye, Server, Wrench } from 'lucide-react';
-import { stackLayers, railGroups } from '#content/stack.js';
+import { stackGroups, iconSrc } from '#content/stack.js';
+import NumberTick from './NumberTick.jsx';
 
-const LAYER_ICON = { edge: Boxes, api: Server, data: Database };
-const RAIL_ICON = { cloud: Cloud, observability: Eye, languages: Code2, tools: Wrench };
+const total = stackGroups.reduce((n, g) => n + g.items.length, 0);
 
-const Chip = ({ name, note, tone = 'default' }) => {
+// A logo pill. White pills keep every logo (including the dark ones) readable on
+// the cobalt ground. Pills with a note show it on hover, focus or tap.
+const TIP_W = 224; // tooltip width in px (w-56)
+const ALIGN = { center: 'left-1/2 -translate-x-1/2', left: 'left-0', right: 'right-0' };
+
+const LogoPill = ({ name, note }) => {
     const [show, setShow] = useState(false);
-    const toneClass =
-        tone === 'accent'
-            ? 'border-accent/40 text-accent hover:border-accent hover:bg-accent/10'
-            : 'border-border text-fg hover:border-fg-muted hover:bg-surface';
+    const [align, setAlign] = useState('center');
+    const itemRef = useRef(null);
+    const src = iconSrc(name);
 
+    // Keep the tooltip on screen: centred under the pill, unless that would run
+    // past the left or right edge of the viewport, then hug that side instead.
+    const open = () => {
+        if (!note) return;
+        const r = itemRef.current?.getBoundingClientRect();
+        if (r) {
+            const mid = r.left + r.width / 2;
+            const margin = TIP_W / 2 + 12;
+            setAlign(mid < margin ? 'left' : window.innerWidth - mid < margin ? 'right' : 'center');
+        }
+        setShow(true);
+    };
+
+    // Each pill carries a transform after its entrance animation, which makes it its own
+    // stacking layer: without raising the active one, later pills paint over its tooltip.
     return (
-        <span className="relative inline-block">
+        <li ref={itemRef} className={`stack-pill relative ${show ? 'z-40' : ''}`}>
             <button
                 type="button"
-                onClick={() => note && setShow((v) => !v)}
-                onMouseEnter={() => note && setShow(true)}
+                onClick={() => (show ? setShow(false) : open())}
+                onMouseEnter={open}
                 onMouseLeave={() => setShow(false)}
-                onFocus={() => note && setShow(true)}
+                onFocus={open}
                 onBlur={() => setShow(false)}
-                className={`mono min-h-8 rounded-md border px-2.5 py-1 text-xs transition-colors ${toneClass} ${note ? 'cursor-help' : 'cursor-default'}`}
+                className={`flex min-h-10 items-center gap-2 rounded-full bg-white py-1.5 pl-2 pr-4 text-sm font-semibold text-[#0a1022] transition-transform duration-300 hover:-translate-y-0.5 ${note ? 'cursor-help' : 'cursor-default'}`}
             >
+                {src ? (
+                    <img src={src} alt="" width="22" height="22" loading="lazy" className="stack-logo h-[22px] w-[22px] shrink-0 object-contain" />
+                ) : (
+                    <span className="h-[22px] w-[22px] shrink-0 rounded-full bg-[#0a3cff]/15" aria-hidden="true" />
+                )}
                 {name}
             </button>
             {show && note && (
                 <span
                     role="tooltip"
-                    className="tooltip-in mono pointer-events-none absolute left-1/2 top-full z-30 mt-2 w-52 -translate-x-1/2 rounded-md border border-border/70 border-l-2 border-l-accent-2 bg-bg/95 p-2.5 text-[11px] leading-snug text-fg shadow-[0_0_24px_-8px_var(--color-accent-2)] backdrop-blur"
+                    className={`tooltip-pop pointer-events-none absolute top-full z-30 mt-2 w-56 rounded-xl bg-[#0a1022] p-3 text-sm font-normal leading-snug text-white shadow-lg ${ALIGN[align]}`}
                 >
-                    <span className="mb-1 block text-[9px] uppercase tracking-widest text-accent-2">{name}</span>
+                    <span className="mb-0.5 block font-bold text-[#ffc21a]">{name}</span>
                     {note}
-                    {/* up-caret into the chip above */}
-                    <span
-                        aria-hidden="true"
-                        className="absolute bottom-full left-1/2 h-2 w-2 -translate-x-1/2 translate-y-1/2 rotate-45 border-l border-t border-border/70 bg-bg"
-                    />
                 </span>
             )}
-        </span>
-    );
-};
-
-const Rail = ({ group }) => {
-    const Icon = RAIL_ICON[group.id];
-    return (
-        <div className="stack-reveal flex flex-col gap-2 rounded-lg border border-dashed border-border/70 p-4 transition-colors hover:border-border">
-            <p className="mono flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-fg-muted">
-                {Icon && <Icon size={12} />}
-                {group.label}
-            </p>
-            <div className="flex flex-wrap gap-2">
-                {group.items.map((item) => (
-                    <Chip key={item} name={item} />
-                ))}
-            </div>
-        </div>
+        </li>
     );
 };
 
 const StackMap = () => {
     const sectionRef = useRef(null);
+    const [counted, setCounted] = useState(false);
 
-    const totalCount =
-        stackLayers.reduce((n, l) => n + l.items.length, 0) + railGroups.reduce((n, g) => n + g.items.length, 0);
-
+    // One entrance when the section first scrolls into view: each group's title
+    // slides in, then its pills pop in one after another, and the headline count
+    // ticks up. Runs once; snaps to the final state under reduced motion.
     useGSAP(
         () => {
             const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const items = sectionRef.current?.querySelectorAll('.stack-reveal');
-            const lines = sectionRef.current?.querySelectorAll('.stack-line');
-            if (!items?.length) return;
-
             if (reduceMotion) {
-                gsap.set(items, { opacity: 1, x: 0 });
-                if (lines?.length) gsap.set(lines, { scaleY: 1 });
+                setCounted(true);
                 return;
             }
 
-            gsap.set(items, { opacity: 0, x: -20 });
-            if (lines?.length) gsap.set(lines, { scaleY: 0, transformOrigin: 'top' });
+            const groups = gsap.utils.toArray('.stack-group', sectionRef.current);
+            const tl = gsap.timeline({
+                scrollTrigger: { trigger: sectionRef.current, start: 'top 70%', once: true, onEnter: () => setCounted(true) },
+            });
+            groups.forEach((group, i) => {
+                const title = group.querySelector('.stack-title');
+                const pills = group.querySelectorAll('.stack-pill');
+                const at = i * 0.12;
+                tl.from(title, { opacity: 0, x: -18, duration: 0.45, ease: 'power3.out' }, at);
+                tl.from(
+                    pills,
+                    { opacity: 0, y: 18, scale: 0.8, duration: 0.5, ease: 'back.out(1.8)', stagger: 0.035 },
+                    at + 0.08
+                );
+            });
 
-            const tl = gsap.timeline({ scrollTrigger: { trigger: sectionRef.current, start: 'top 80%', once: true } });
-            tl.to(items, { opacity: 1, x: 0, duration: 0.5, ease: 'power3.out', stagger: 0.08 });
-            if (lines?.length) tl.to(lines, { scaleY: 1, duration: 0.4, ease: 'power2.out', stagger: 0.1 }, 0.15);
+            // fonts can shift the section after ScrollTrigger measured it
+            document.fonts?.ready?.then(() => ScrollTrigger.refresh());
         },
         { scope: sectionRef }
     );
 
-    useEffect(() => {
-        document.fonts?.ready?.then(() => ScrollTrigger.refresh());
-    }, []);
-
     return (
-        <section id="stack" ref={sectionRef} className="border-b border-border/60 py-16 sm:py-20">
-            <div className="mx-auto max-w-5xl px-5">
-                <div className="mb-8 flex flex-wrap items-end justify-between gap-2">
+        <section id="stack" ref={sectionRef} className="band-cobalt py-16 sm:py-24">
+            <div className="mx-auto max-w-7xl px-5">
+                <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <h2 className="mono mb-1 text-xs uppercase tracking-wider text-accent">~/stack</h2>
-                        <p className="max-w-xl text-fg-muted">Not a tag cloud — a request's actual path, top to bottom.</p>
+                        <h2 className="display mb-4 text-[clamp(2.75rem,7vw,6.5rem)] text-fg">Stack</h2>
+                        <p className="max-w-xl text-lg text-fg-muted">
+                            What I build with, grouped by where it sits in a request. Hover a pill for the story.
+                        </p>
                     </div>
-                    <span className="mono text-[11px] uppercase tracking-wider text-fg-muted">{totalCount} technologies</span>
+                    <p className="text-lg font-semibold text-fg">
+                        <span className="display mr-2 inline-block min-w-[2ch] text-5xl tabular-nums text-accent">
+                            <NumberTick value={counted ? total : null} placeholder="0" duration={1100} />
+                        </span>
+                        technologies shipped
+                    </p>
                 </div>
 
-                <div className="mb-3 flex flex-col">
-                    {stackLayers.map((layer, i) => {
-                        const Icon = LAYER_ICON[layer.id];
-                        const isLast = i === stackLayers.length - 1;
-                        return (
-                            <div key={layer.id} className="flex gap-4">
-                                <div className="flex flex-col items-center">
-                                    <span className="stack-reveal stack-badge flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent/40 bg-accent/10 text-accent">
-                                        <Icon size={16} />
-                                    </span>
-                                    {!isLast && (
-                                        <span className="stack-line relative w-px flex-1 bg-gradient-to-b from-accent/50 to-border">
-                                            <span className="stack-packet" style={{ animationDelay: `${i * 0.8}s` }} aria-hidden="true" />
-                                        </span>
-                                    )}
-                                </div>
-                                <div
-                                    className={`stack-reveal group relative flex min-w-0 flex-1 flex-col gap-3 rounded-lg border border-border bg-surface/50 p-4 transition-colors hover:border-accent/40 ${isLast ? 'mb-0' : 'mb-3'}`}
-                                >
-                                    {/* accent edge that lights up on hover — inset from the
-                                        rounded corners so it doesn't poke out (card no longer clips) */}
-                                    <span className="pointer-events-none absolute bottom-3 left-0 top-3 w-0.5 rounded-full bg-accent/30 transition-colors group-hover:bg-accent" aria-hidden="true" />
-                                    <div className="flex items-center justify-between">
-                                        <p className="mono text-[10px] uppercase tracking-wider text-fg-muted">{layer.label}</p>
-                                        <p className="mono text-[10px] tabular-nums text-fg-muted/60">{layer.items.length}</p>
-                                    </div>
-                                    <div className="flex flex-wrap gap-2">
-                                        {layer.items.map((item) => (
-                                            <Chip key={item.name} name={item.name} note={item.note} tone="accent" />
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                    {railGroups.map((group) => (
-                        <Rail key={group.id} group={group} />
+                <div className="grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+                    {stackGroups.map((group) => (
+                        <div key={group.id} className="stack-group">
+                            <h3 className="stack-title mb-3 text-lg font-bold tracking-tight text-fg">
+                                {group.title} <span className="ml-1 text-sm font-semibold text-fg-muted">{group.items.length}</span>
+                            </h3>
+                            <ul className="flex flex-wrap gap-2">
+                                {group.items.map((item) => (
+                                    <LogoPill key={item.name} name={item.name} note={item.note} />
+                                ))}
+                            </ul>
+                        </div>
                     ))}
                 </div>
             </div>

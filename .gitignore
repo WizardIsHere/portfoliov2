@@ -25,3 +25,7 @@ dist-ssr
 .vercel
 .env*
 !.env.example
+
+# local design-review tooling
+.taste-skill
+shots

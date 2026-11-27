@@ -4,12 +4,12 @@ import useLenisStore from '#store/lenis.js';
 import useViewModeStore from '#store/viewMode.js';
 
 const SECTIONS = [
-    { id: 'home', label: 'home' },
-    { id: 'services', label: 'services' },
-    { id: 'stack', label: 'stack' },
-    { id: 'changelog', label: 'changelog' },
-    { id: 'activity', label: 'activity' },
-    { id: 'contact', label: 'contact' },
+    { id: 'home', label: 'Home' },
+    { id: 'services', label: 'Projects' },
+    { id: 'stack', label: 'Stack' },
+    { id: 'changelog', label: 'Experience' },
+    { id: 'activity', label: 'Activity' },
+    { id: 'contact', label: 'Contact' },
 ];
 
 // Fixed left-edge progress rail (desktop only) — lights the section currently
@@ -61,7 +61,7 @@ const SectionRail = () => {
     };
 
     return (
-        <nav aria-label="Section progress" className="fixed left-5 top-1/2 z-30 hidden -translate-y-1/2 lg:block">
+        <nav aria-label="Section progress" className="fixed left-5 top-1/2 z-30 hidden -translate-y-1/2 text-white mix-blend-difference lg:block">
             <ul className="flex flex-col gap-1">
                 {SECTIONS.map(({ id, label }) => {
                     const isActive = active === id;
@@ -75,18 +75,14 @@ const SectionRail = () => {
                             >
                                 <span className="relative flex h-2.5 w-2.5 items-center justify-center">
                                     <span
-                                        className={`h-2.5 w-2.5 rounded-full border transition-all duration-300 ${
-                                            isActive
-                                                ? 'scale-100 border-accent-2 bg-accent-2 shadow-[0_0_10px_var(--color-accent-2)]'
-                                                : 'scale-75 border-border bg-transparent group-hover:border-fg-muted'
+                                        className={`h-2.5 w-2.5 rounded-full border border-white transition-all duration-300 ${
+                                            isActive ? 'scale-100 bg-white' : 'scale-75 bg-transparent opacity-60 group-hover:opacity-100'
                                         }`}
                                     />
                                 </span>
                                 <span
-                                    className={`mono text-[10px] uppercase tracking-widest transition-all duration-300 ${
-                                        isActive
-                                            ? 'text-accent-2 opacity-100'
-                                            : 'text-fg-muted opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0'
+                                    className={`text-sm font-semibold transition-all duration-300 ${
+                                        isActive ? 'opacity-100' : 'opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0'
                                     }`}
                                 >
                                     {label}

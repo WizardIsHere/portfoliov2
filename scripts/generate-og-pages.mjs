@@ -17,11 +17,8 @@ const SITE_URL = 'https://shushant.dev';
 const escapeHtml = (s) =>
     s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const OG_IMAGE_BY_ID = {
-    shortlistai: '/images/og/shortlistai.png',
-    nile: '/images/og/nile.png',
-    'admin-dashboard': '/images/og/admin-dashboard.png',
-};
+// Every project has its own 1200x630 share card in public/images/og/<id>.png.
+const ogImageFor = (id) => `/images/og/${id}.png`;
 
 const patchHead = (html, { title, description, url, image }) =>
     html
@@ -42,7 +39,7 @@ const run = async () => {
         const title = `${service.name} — Shushant M`;
         const description = escapeHtml(service.pitch);
         const url = `${SITE_URL}/services/${service.id}`;
-        const imagePath = OG_IMAGE_BY_ID[service.id] || '/og-image.png';
+        const imagePath = ogImageFor(service.id);
         const image = `${SITE_URL}${imagePath}`;
 
         const html = patchHead(template, { title, description, url, image });

@@ -1,19 +1,23 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 
 const NotFound = () => (
-    <main className="grid-texture flex min-h-dvh flex-col items-center justify-center gap-4 px-5 text-center">
-        <p className="mono text-xs uppercase tracking-wider text-warn">HTTP 404</p>
-        <h1 className="mono text-2xl font-bold text-fg sm:text-3xl">service not found</h1>
-        <p className="max-w-sm text-fg-muted">
-            Nothing's deployed at this route. Head back to the console.
-        </p>
-        <Link
-            to="/"
-            className="mono mt-2 flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-semibold text-bg transition-opacity hover:opacity-90"
-        >
-            ~/home
-        </Link>
+    <main className="band-cobalt flex min-h-dvh flex-col justify-center px-5">
+        <div className="mx-auto w-full max-w-7xl">
+            <p className="text-sm font-semibold text-accent">Error 404</p>
+            <h1 className="display mt-2 text-[clamp(6rem,28vw,22rem)] text-fg">404</h1>
+            <p className="mt-6 max-w-xl text-[clamp(1.2rem,2vw,1.6rem)] leading-snug text-fg">
+                This page doesn't exist. It may have moved, or the link has a typo.
+            </p>
+            <Link
+                to="/"
+                className="mt-8 flex min-h-12 w-fit items-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-bg transition-colors hover:bg-fg"
+            >
+                <ArrowLeft size={16} />
+                Back to the homepage
+            </Link>
+        </div>
     </main>
 );
 

@@ -1,16 +1,22 @@
-// Real dates and bullets, taken straight from the resume — this section is a
-// promise to a hirer that they'll see the same facts in both places.
+// Real title, dates and bullets, taken from the LinkedIn profile — this section
+// is a promise to a hirer that they'll see the same facts in both places.
+const ORG = "Cholamandalam Investment and Finance Company Ltd.";
+
 export const changelog = [
     {
         version: "2024.01",
         range: "Jan 2024 — current",
-        role: "Software Developer",
-        org: "Cholamandalam Investment and Finance Company Ltd.",
+        role: "Full Stack Developer",
+        org: ORG,
         entries: [
-            "Shipped LEAP, a vehicle finance platform — owned the backend, API design, and DB optimization end to end. Automated loan processing with Node.js batch jobs, killing a slow manual step.",
-            "Built OEM Insights from zero: a full-stack analytics dashboard for OEM partners. NestJS APIs crunch 80K+ records into real-time leads, disbursement, and KPI views.",
-            "Stood up centralized observability with Grafana + ClickHouse — API health, system usage, and DB performance in one place, before anyone had to ask for it.",
-            "Hardened LEAP's auth: token-based SSO across enterprise IDPs, secure token storage, safe cross-window handoff.",
+            "Led OEM Insights end to end: a full-stack analytics platform that replaced legacy reporting tools and cut manual reporting time by 50%+ for OEM partner teams.",
+            "Designed NestJS APIs processing 1M+ records to power real-time React dashboards, with dynamic filters and interactive charts for leads, disbursals and KPIs.",
+            "Built the Field Investigation (FI) and Tele-Verification (TVR) modules in React on LEAP, moving field and phone verification of applicants into the platform.",
+            "Replaced manual address verification with an automated, auditable negative-area check that returns structured risk signals in under 110ms.",
+            "Built centralized observability with Grafana and ClickHouse to monitor API health, system usage and database performance.",
+            "Implemented enterprise SSO across multiple apps using token-based auth with enterprise identity providers.",
+            "Wrote Node.js batch jobs that process thousands of loan records daily without manual intervention.",
+            "Built a proof of concept for LLM-based data extraction from unstructured financial documents.",
         ],
     },
     {
@@ -19,7 +25,7 @@ export const changelog = [
         role: "Associate Developer — Trainee",
         org: "Mahatma Gandhi University",
         entries: [
-            "First production code, first real deploy — everything above traces back to this.",
+            "Engineered a scalable education portal to streamline key processes for research students, including PhD entrance exams, fellowships and coursework, improving accessibility and efficiency.",
         ],
     },
 ];

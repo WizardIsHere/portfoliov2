@@ -10,7 +10,7 @@ export const services = [
         stack: ["Next.js", "TypeScript", "Tailwind", "Gemini API"],
         live: "https://shortlistai-lac.vercel.app/",
         source: null,
-        image: "/images/shortlistai.png",
+        image: "/images/shortlistai.webp",
         featured: true,
         caseStudy: {
             summary:
@@ -137,18 +137,18 @@ export const services = [
         id: "oem-insights",
         name: "OEM Insights",
         status: "private",
-        pitch: "Full-stack analytics dashboard for OEM partners — leads, disbursed amounts, and business KPIs over 80K+ records.",
+        pitch: "Full-stack analytics dashboard for OEM partners — leads, disbursed amounts, and business KPIs over 1M+ records.",
         stack: ["React", "NestJS", "PostgreSQL", "Grafana"],
         live: null,
         source: null,
         featured: true,
         caseStudy: {
             summary:
-                "Internal production dashboard at Cholamandalam Investment & Finance. NestJS APIs process 80K+ records to deliver real-time insights to OEM partners through a dynamic frontend with interactive charts and filters.",
+                "Internal production dashboard at Cholamandalam Investment & Finance. NestJS APIs process 1M+ records to deliver real-time insights to OEM partners through a dynamic frontend with interactive charts and filters.",
             problem:
                 "OEM partners needed visibility into leads, disbursed amounts, and business KPIs without waiting on manual reports — the existing process was spreadsheet exports on request.",
             architecture: [
-                "NestJS APIs designed to process 80K+ records and serve real-time aggregate + row-level queries.",
+                "NestJS APIs designed to process 1M+ records and serve real-time aggregate + row-level queries.",
                 "React frontend with interactive charts and filters, built for partners to self-serve instead of requesting reports.",
                 "Centralized performance monitoring layered on top with Grafana + ClickHouse — API health, system usage, and database performance in one place.",
             ],
@@ -156,7 +156,7 @@ export const services = [
                 {
                     title: "Real-time queries over batch reports",
                     body:
-                        "Partners self-serve filtered views instead of waiting on exports, which meant the API layer had to be designed for query performance at 80K+ rows from day one, not retrofitted later.",
+                        "Partners self-serve filtered views instead of waiting on exports, which meant the API layer had to be designed for query performance at 1M+ rows from day one, not retrofitted later.",
                 },
                 {
                     title: "Observability built alongside the feature, not after",
@@ -181,7 +181,7 @@ export const services = [
         stack: ["React", "Sanity CMS"],
         live: "https://chipper-seahorse-51781d.netlify.app/",
         source: "https://github.com/WizardIsHere/Nile",
-        image: "/images/nile.png",
+        image: "/images/nile.webp",
         featured: false,
         caseStudy: {
             summary: "A storefront for headphones, speakers, and earphones — product listings, a promo hero, a cart, and checkout.",
@@ -208,7 +208,7 @@ export const services = [
         stack: ["React", "Material UI", "Nivo"],
         live: "https://tiny-faloodeh-e6f0d7.netlify.app",
         source: "https://github.com/WizardIsHere/admin_dashboard_v_2",
-        image: "/images/admin-dashboard.png",
+        image: "/images/admin-dashboard.webp",
         featured: false,
         caseStudy: {
             summary: "Back-office surface area in one place: revenue/orders overview, a Trello-style Kanban board, calendar scheduling, and sortable/filterable data grids.",

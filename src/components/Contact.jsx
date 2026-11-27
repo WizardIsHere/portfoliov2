@@ -1,17 +1,19 @@
 import React, { useRef, useState } from 'react';
-import { Download, Github, Linkedin, Loader2, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { Check, Copy, Github, Linkedin, Loader2, Mail, Send } from 'lucide-react';
 import { profile } from '#content/profile.js';
 import useReveal from '#hooks/useReveal.js';
-
-const ROWS = [
-    { icon: Mail, label: 'email', value: (p) => p.email, href: (p) => `mailto:${p.email}` },
-    { icon: Phone, label: 'mobile', value: (p) => p.phone, href: (p) => `tel:${p.phone.replace(/\s/g, '')}` },
-    { icon: Github, label: 'github', value: () => 'github.com/WizardIsHere', href: (p) => p.github },
-    { icon: Linkedin, label: 'linkedin', value: (p) => p.linkedin.replace('https://', ''), href: (p) => p.linkedin },
-    { icon: MapPin, label: 'location', value: (p) => p.location, href: null },
-];
+import ResumeDownload from './ResumeDownload.jsx';
 
 const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_ID;
+
+const FIELD =
+    'w-full rounded-xl border border-border bg-bg px-4 text-base text-fg placeholder:text-fg-muted/70 transition-colors focus-visible:border-fg focus-visible:outline-none';
+
+const Label = ({ htmlFor, children }) => (
+    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold text-fg">
+        {children}
+    </label>
+);
 
 // Idle -> sending -> ok | error. Falls back to a plain mailto link when no
 // Formspree ID is configured, so the form never silently pretends to work.
@@ -22,10 +24,10 @@ const ContactForm = () => {
         return (
             <a
                 href={`mailto:${profile.email}`}
-                className="mono flex min-h-14 items-center justify-center gap-2 rounded-lg border border-dashed border-border px-4 text-sm text-fg-muted transition-colors hover:border-fg-muted hover:text-fg"
+                className="flex min-h-14 items-center justify-center gap-2 rounded-3xl border border-dashed border-border px-4 text-sm text-fg-muted transition-colors hover:border-fg hover:text-fg"
             >
                 <Mail size={16} />
-                form not configured — email directly
+                The form isn't set up yet, so email me directly
             </a>
         );
     }
@@ -50,108 +52,159 @@ const ContactForm = () => {
 
     if (state === 'ok') {
         return (
-            <div className="mono flex min-h-full flex-col items-center justify-center gap-2 rounded-lg border border-accent/40 bg-accent/10 p-6 text-center text-sm text-accent">
-                <Send size={18} />
-                message sent — I'll reply by email.
+            <div className="flex h-full min-h-80 flex-col items-center justify-center gap-3 rounded-3xl bg-surface p-8 text-center">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-bg">
+                    <Check size={22} strokeWidth={3} />
+                </span>
+                <p className="display text-4xl text-fg">Message sent</p>
+                <p className="max-w-xs text-fg-muted">Thanks for reaching out. I'll reply by email.</p>
+                <button
+                    type="button"
+                    onClick={() => setState('idle')}
+                    className="mt-2 min-h-11 rounded-full border border-border px-5 text-sm font-semibold text-fg transition-colors hover:border-fg"
+                >
+                    Send another message
+                </button>
             </div>
         );
     }
 
     return (
-        <form onSubmit={handleSubmit} className="mono flex flex-col gap-3 rounded-lg border border-border bg-surface/50 p-4">
+        <form onSubmit={handleSubmit} className="flex h-full flex-col gap-4 rounded-3xl bg-surface p-6 sm:p-8">
             {/* labels the email Formspree sends; _gotcha is a honeypot Formspree
                 silently drops if a bot fills it (hidden from real users). */}
             <input type="hidden" name="_subject" value="New message from shushant.dev" />
             <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-            <input
-                type="text"
-                name="name"
-                required
-                placeholder="name"
-                className="min-h-11 rounded-md border border-border bg-bg px-3 text-sm text-fg placeholder:text-fg-muted focus-visible:outline-none"
-            />
-            <input
-                type="email"
-                name="email"
-                required
-                placeholder="email"
-                className="min-h-11 rounded-md border border-border bg-bg px-3 text-sm text-fg placeholder:text-fg-muted focus-visible:outline-none"
-            />
-            <textarea
-                name="message"
-                required
-                rows={3}
-                placeholder="message"
-                className="resize-none rounded-md border border-border bg-bg p-3 text-sm text-fg placeholder:text-fg-muted focus-visible:outline-none"
-            />
+
+            <p className="display text-3xl text-fg">Send a message</p>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <Label htmlFor="contact-name">Name</Label>
+                    <input id="contact-name" type="text" name="name" required autoComplete="name" placeholder="Your name" className={`${FIELD} min-h-12`} />
+                </div>
+                <div>
+                    <Label htmlFor="contact-email">Email</Label>
+                    <input id="contact-email" type="email" name="email" required autoComplete="email" placeholder="you@company.com" className={`${FIELD} min-h-12`} />
+                </div>
+            </div>
+
+            <div className="flex flex-1 flex-col">
+                <Label htmlFor="contact-message">Message</Label>
+                <textarea
+                    id="contact-message"
+                    name="message"
+                    required
+                    rows={5}
+                    placeholder="The role, the project, or just hello"
+                    className={`${FIELD} min-h-36 flex-1 resize-none py-3`}
+                />
+            </div>
+
+            {state === 'error' && (
+                <p role="alert" className="text-sm font-semibold text-fg">
+                    That didn't send. Please email me directly at {profile.email}.
+                </p>
+            )}
+
             <button
                 type="submit"
                 disabled={state === 'sending'}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-4 text-sm font-semibold text-bg transition-opacity hover:opacity-90 disabled:opacity-60"
+                className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-bg transition-colors hover:bg-fg disabled:opacity-60"
             >
                 {state === 'sending' ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
-                {state === 'sending' ? 'sending…' : 'send message'}
+                {state === 'sending' ? 'Sending…' : 'Send message'}
             </button>
-            {state === 'error' && <p className="text-xs text-destructive">Something went wrong — email me directly instead.</p>}
         </form>
     );
 };
+
+// The address as the headline, with a one-click copy for people who'd rather
+// paste it into their own mail client than open a mailto: link.
+const EmailBlock = () => {
+    const [copied, setCopied] = useState(false);
+
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(profile.email);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch {
+            // clipboard can be blocked; the address is still on screen to select
+        }
+    };
+
+    return (
+        <div>
+            <p className="text-sm font-semibold text-fg-muted">Email</p>
+            <div className="mt-1 flex flex-wrap items-center gap-3">
+                <a
+                    href={`mailto:${profile.email}`}
+                    className="break-all text-[clamp(1.4rem,2.8vw,2.25rem)] font-bold leading-tight tracking-tight text-fg underline decoration-border decoration-2 underline-offset-[6px] transition-colors hover:decoration-accent"
+                >
+                    {profile.email}
+                </a>
+                <button
+                    type="button"
+                    onClick={copy}
+                    aria-live="polite"
+                    className="flex min-h-10 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold text-fg transition-colors hover:border-fg"
+                >
+                    {copied ? <Check size={14} /> : <Copy size={14} />}
+                    {copied ? 'Copied' : 'Copy'}
+                </button>
+            </div>
+        </div>
+    );
+};
+
+const PILL = 'flex min-h-12 items-center gap-2 rounded-full border border-border px-5 text-sm font-semibold text-fg transition-colors hover:border-fg';
 
 const Contact = () => {
     const ref = useRef(null);
     useReveal(ref, { stagger: 0.15 });
 
     return (
-        <section id="contact" ref={ref} className="py-16 sm:py-20">
-        <div className="mx-auto max-w-5xl px-5">
-            <h2 className="mono mb-1 text-xs uppercase tracking-wider text-accent">~/contact</h2>
-            <p className="mb-8 max-w-xl text-fg-muted">Open a channel — every link below goes somewhere real.</p>
+        <section id="contact" ref={ref} className="py-20 sm:py-28">
+            <div className="mx-auto max-w-7xl px-5">
+                <h2 className="display mb-4 text-[clamp(2.75rem,7vw,6.5rem)] text-fg">Get in touch</h2>
+                <p className="mb-12 max-w-xl text-lg text-fg-muted">
+                    Hiring for a full-stack or backend-heavy role, or want to talk about a project? Email me or send a message here.
+                </p>
 
-            <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-                {/* min-w-0 here matters: this is the CSS Grid *item*, and per the grid
-                    auto-min-sizing spec its automatic minimum track width is based on
-                    its own overflow (visible → max-content), not a descendant's
-                    `truncate` three levels down. Without this, the value spans below
-                    never actually get to clip and the row silently overflows the page. */}
-                <div className="reveal flex min-w-0 flex-col gap-4">
-                    <div className="hud-frame glass min-w-0 rounded-lg divide-y divide-border/60">
-                        {ROWS.map((row) => {
-                            const Icon = row.icon;
-                            const { label, value, href } = row;
-                            const Wrapper = href ? 'a' : 'div';
-                            const link = href?.(profile);
-                            const linkProps = link
-                                ? { href: link, target: link.startsWith('http') ? '_blank' : undefined, rel: link.startsWith('http') ? 'noopener noreferrer' : undefined }
-                                : {};
+                <div className="grid min-w-0 gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
+                    <div className="reveal flex min-w-0 flex-col gap-8">
+                        <EmailBlock />
 
-                            return (
-                                <Wrapper key={label} {...linkProps} className="block transition-colors hover:bg-muted">
-                                    <span className="mono flex min-h-14 min-w-0 items-center gap-3 px-4 text-sm">
-                                        <Icon size={16} className="shrink-0 text-accent" />
-                                        <span className="w-20 shrink-0 text-fg-muted">{label}</span>
-                                        <span className="min-w-0 flex-1 truncate text-fg">{value(profile)}</span>
-                                    </span>
-                                </Wrapper>
-                            );
-                        })}
+                        <dl className="grid gap-5 sm:grid-cols-2">
+                            <div>
+                                <dt className="text-sm font-semibold text-fg-muted">Based in</dt>
+                                <dd className="mt-1 text-lg font-semibold text-fg">{profile.location}</dd>
+                            </div>
+                            <div>
+                                <dt className="text-sm font-semibold text-fg-muted">Open to</dt>
+                                <dd className="mt-1 text-lg font-semibold text-fg">{profile.openTo}</dd>
+                            </div>
+                        </dl>
+
+                        <div className="flex flex-wrap gap-3">
+                            <a href={profile.github} target="_blank" rel="noopener noreferrer" className={PILL}>
+                                <Github size={16} /> GitHub
+                            </a>
+                            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className={PILL}>
+                                <Linkedin size={16} /> LinkedIn
+                            </a>
+                        </div>
+
+                        <ResumeDownload source="contact" className="w-full sm:w-fit" />
                     </div>
 
-                    <a
-                        href={profile.resumeUrl}
-                        download
-                        className="mono flex min-h-14 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-bg transition-opacity hover:opacity-90"
-                    >
-                        <Download size={16} />
-                        download resume (pdf)
-                    </a>
-                </div>
-
-                <div className="reveal">
-                    <ContactForm />
+                    <div className="reveal h-full min-w-0">
+                        <ContactForm />
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
     );
 };
 

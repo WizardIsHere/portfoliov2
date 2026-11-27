@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { profile } from '#content/profile.js';
+import trackResume from '#hooks/trackResume.js';
 import { services } from '#content/services.js';
 import useStatusStore from '#store/status.js';
 import useLenisStore from '#store/lenis.js';
@@ -31,6 +32,7 @@ const goToSection = (id, onHome) => {
 };
 
 const downloadResume = () => {
+    trackResume('command-palette');
     const a = document.createElement('a');
     a.href = profile.resumeUrl;
     a.download = '';
@@ -154,7 +156,7 @@ const CommandPalette = () => {
                         className="flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-muted"
                         aria-label="Command palette"
                     />
-                    <kbd className="rounded border border-border px-1.5 py-0.5 text-[10px] text-fg-muted">esc</kbd>
+                    <kbd className="rounded border border-border px-1.5 py-0.5 text-xs text-fg-muted">esc</kbd>
                 </div>
 
                 <ul className="max-h-80 overflow-y-auto py-1.5">

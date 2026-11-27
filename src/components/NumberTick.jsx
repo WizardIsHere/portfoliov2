@@ -27,7 +27,7 @@ const NumberTick = ({ value, duration = 700, placeholder = '…' }) => {
         const tick = (now) => {
             const t = Math.min((now - start) / duration, 1);
             const eased = 1 - Math.pow(1 - t, 3);
-            setDisplay(Math.round(value * eased));
+            setDisplay(Number.isInteger(value) ? Math.round(value * eased) : Math.round(value * eased * 10) / 10);
             if (t < 1) raf = requestAnimationFrame(tick);
         };
         raf = requestAnimationFrame(tick);

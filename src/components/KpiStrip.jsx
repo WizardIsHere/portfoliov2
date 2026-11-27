@@ -1,17 +1,18 @@
-import React, { useState } from 'react';
+import React from 'react';
 import dayjs from 'dayjs';
 import { kpis } from '#content/profile.js';
 import useGithub from '#hooks/useGithub.js';
 import NumberTick from './NumberTick.jsx';
 
+// Four numbers, set huge. Each carries its own one-line explanation so there is
+// nothing to hover for: the detail is the point, not a tooltip.
 const KpiStrip = () => {
     const { status, profile: githubProfile } = useGithub();
-    const [activeTip, setActiveTip] = useState(null);
 
     return (
-        <section aria-label="Key numbers" className="border-b border-border/60">
-            <div className="mono mx-auto grid max-w-5xl grid-cols-2 divide-x divide-y divide-border/60 border-border/60 sm:grid-cols-4 sm:divide-y-0">
-                {kpis.map((kpi, i) => {
+        <section aria-label="Key numbers">
+            <div className="mx-auto grid max-w-7xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+                {kpis.map((kpi) => {
                     const liveErrored = kpi.live && status === 'error';
                     // public_repos is the account's real total; the repos array
                     // elsewhere is capped at per_page=6 and would undercount here.
@@ -20,39 +21,25 @@ const KpiStrip = () => {
                             ? githubProfile?.public_repos
                             : null
                         : kpi.since
-                          ? dayjs().diff(dayjs(kpi.since), 'year')
+                          ? Math.floor(dayjs().diff(dayjs(kpi.since), 'month') / 6) / 2
                           : kpi.to;
 
                     return (
-                        <button
+                        <div
                             key={kpi.label}
-                            type="button"
-                            onClick={() => setActiveTip((prev) => (prev === i ? null : i))}
-                            onMouseEnter={() => setActiveTip(i)}
-                            onMouseLeave={() => setActiveTip((prev) => (prev === i ? null : prev))}
-                            className="group relative flex min-h-32 flex-col items-start justify-center gap-1.5 px-5 py-4 text-left transition-colors hover:bg-surface/40 sm:min-h-40"
+                            className="flex flex-col gap-3 border-b border-border/60 px-5 py-10 sm:py-14 lg:border-b-0 lg:border-r lg:last:border-r-0"
                         >
-                            <span className="mono absolute left-5 top-3 text-[10px] tabular-nums text-fg-muted/40 transition-colors group-hover:text-accent-2">
-                                {String(i).padStart(2, '0')}
-                            </span>
-                            <span className="text-[clamp(2.25rem,5vw,3.75rem)] font-black leading-none tracking-tight tabular-nums text-fg">
+                            <p className="display text-[clamp(4rem,9vw,8rem)] tabular-nums text-accent">
+                                {!liveErrored && kpi.prefix}
                                 {liveErrored ? '—' : <NumberTick value={tickValue} />}
                                 {!liveErrored && tickValue != null && kpi.suffix}
-                                {kpi.unit && <span className="ml-1.5 text-sm font-normal text-fg-muted">{kpi.unit}</span>}
-                            </span>
-                            {/* gauge tick — a small cyan bar that extends on hover */}
-                            <span className="block h-px w-8 bg-accent-2/40 transition-all duration-300 group-hover:w-12 group-hover:bg-accent-2" aria-hidden="true" />
-                            <span className="text-[11px] uppercase tracking-wider text-fg-muted">{kpi.label}</span>
-
-                            {activeTip === i && (
-                                <span
-                                    role="tooltip"
-                                    className="absolute left-3 top-full z-10 mt-1 w-56 rounded-md border border-border bg-muted p-2.5 text-[11px] font-normal leading-snug text-fg-muted shadow-lg"
-                                >
-                                    {kpi.detail}
-                                </span>
-                            )}
-                        </button>
+                            </p>
+                            <p className="text-lg font-semibold leading-tight text-fg">
+                                {kpi.unit ? `${kpi.unit} · ` : ''}
+                                {kpi.label}
+                            </p>
+                            <p className="max-w-xs text-sm leading-relaxed text-fg-muted">{kpi.detail}</p>
+                        </div>
                     );
                 })}
             </div>

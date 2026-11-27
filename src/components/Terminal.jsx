@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { profile } from '#content/profile.js';
+import trackResume from '#hooks/trackResume.js';
 import { services } from '#content/services.js';
 import { stackLayers } from '#content/stack.js';
 import useStatusStore from '#store/status.js';
 
 const download = () => {
+    trackResume('terminal');
     const a = document.createElement('a');
     a.href = profile.resumeUrl;
     a.download = '';
@@ -158,7 +160,7 @@ const Terminal = () => {
             onClick={() => setOpen(false)}
         >
             <div
-                className="mono flex h-[70vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-2xl sm:h-[60vh]"
+                className="font-mono flex h-[70vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-2xl sm:h-[60vh]"
                 onClick={(e) => e.stopPropagation()}
                 role="dialog"
                 aria-label="Interactive terminal"

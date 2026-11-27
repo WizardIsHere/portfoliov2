@@ -1,9 +1,10 @@
 export const profile = {
     name: "Shushant M",
-    role: "Full-stack software developer",
-    tagline: "fintech platforms · analytics dashboards · observability tooling",
-    location: "Bangalore, KA",
-    openTo: "senior frontend / full-stack roles",
+    role: "Full-stack engineer",
+    tagline: "lending & verification systems · real-time analytics · observability",
+    headline: "Full-stack engineer building loan origination and verification systems, real-time analytics and observability for fintech.",
+    location: "Bangalore, India",
+    openTo: "full-stack or backend-heavy roles",
     email: "mshushant236@gmail.com",
     phone: "+91 ••••••••78",
     github: "https://github.com/WizardIsHere",
@@ -11,6 +12,7 @@ export const profile = {
     linkedin: "https://linkedin.com/in/m-shushant",
     website: "shushant.dev",
     resumeUrl: "/resume.pdf",
+    resumeDocxUrl: "/Shushant_M_Resume.docx",
 };
 
 // Real, verifiable numbers only — never invent a metric (see plan §11).
@@ -20,18 +22,18 @@ export const kpis = [
     {
         // Computed at render time from this date (see KpiStrip.jsx), not a
         // static number — so it never needs another manual correction.
-        since: "2023-01-01",
+        since: "2022-12-01",
         suffix: "+",
         unit: "yrs",
-        label: "production fintech",
-        detail: "Shipping LEAP (vehicle finance) and OEM Insights in production since early 2023.",
+        label: "building fintech and enterprise products",
+        detail: "API design to deployment, from a first production deploy in December 2022 to LEAP and OEM Insights today.",
     },
     {
-        to: 80,
-        suffix: "K+",
+        to: 1,
+        suffix: "M+",
         unit: "rows",
         label: "records / API @ OEM Insights",
-        detail: "NestJS APIs processing 80K+ records to power real-time OEM partner dashboards.",
+        detail: "NestJS APIs processing 1M+ records to power real-time OEM partner dashboards.",
     },
     {
         to: 6,
@@ -41,10 +43,11 @@ export const kpis = [
         detail: "Grafana + ClickHouse dashboards covering API health, system usage, and DB performance.",
     },
     {
-        live: true,
-        suffix: "",
+        to: 110,
+        prefix: "<",
+        suffix: "ms",
         unit: "",
-        label: "public repos (GitHub API)",
-        detail: "Pulled live from the GitHub API below — not a static number.",
+        label: "to score an address's risk",
+        detail: "Automated, auditable negative-area check that replaced manual address verification.",
     },
 ];

@@ -53,14 +53,14 @@ const CustomCursor = () => {
         // deliberate "locked on" read rather than a plain scale-up.
         const handleOver = (e) => {
             if (e.target.closest?.(HOVER_SELECTOR)) {
-                gsap.to(ring, { scale: 1.5, borderRadius: 7, borderColor: '#22d3ee', opacity: 1, duration: 0.25, ease: 'power2.out' });
-                gsap.to(dot, { scale: 1, backgroundColor: '#22d3ee', duration: 0.2 });
+                gsap.to(ring, { scale: 1.5, borderRadius: 7, borderColor: '#ff5a1f', opacity: 1, duration: 0.25, ease: 'power2.out' });
+                gsap.to(dot, { scale: 1, backgroundColor: '#ff5a1f', duration: 0.2 });
             }
         };
         const handleOut = (e) => {
             if (e.target.closest?.(HOVER_SELECTOR)) {
-                gsap.to(ring, { scale: 1, borderRadius: 9999, borderColor: '#22c55e', opacity: 1, duration: 0.25, ease: 'power2.out' });
-                gsap.to(dot, { scale: 1, backgroundColor: '#22c55e', duration: 0.2 });
+                gsap.to(ring, { scale: 1, borderRadius: 9999, borderColor: '#ffb400', opacity: 1, duration: 0.25, ease: 'power2.out' });
+                gsap.to(dot, { scale: 1, backgroundColor: '#ffb400', duration: 0.2 });
             }
         };
 
