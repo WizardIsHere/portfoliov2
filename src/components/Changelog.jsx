@@ -18,12 +18,12 @@ const Changelog = () => {
                         return (
                             <div key={entry.version} className="reveal flex gap-4">
                                 {/* timeline rail */}
-                                <div className="flex flex-col items-center pt-1.5">
+                                <div className="hidden flex-col items-center pt-1.5 sm:flex">
                                     <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" />
                                     {!isLast && <span className="w-px flex-1 bg-gradient-to-b from-accent-2/40 to-border" />}
                                 </div>
 
-                                <div className={`mono min-w-0 flex-1 rounded-2xl border border-border bg-surface p-6 sm:p-8 ${isLast ? 'mb-0' : 'mb-4'}`}>
+                                <div className={`mono min-w-0 flex-1 rounded-2xl border border-border bg-surface p-5 sm:p-8 ${isLast ? 'mb-0' : 'mb-4'}`}>
                                     <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
                                         <span className="rounded-full border border-accent px-3 py-1 text-sm font-semibold text-accent">
                                             v{entry.version}

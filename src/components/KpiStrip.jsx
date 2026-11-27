@@ -11,7 +11,7 @@ const KpiStrip = () => {
 
     return (
         <section aria-label="Key numbers">
-            <div className="mx-auto grid max-w-7xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mx-auto grid max-w-7xl grid-cols-2 lg:grid-cols-4">
                 {kpis.map((kpi) => {
                     const liveErrored = kpi.live && status === 'error';
                     // public_repos is the account's real total; the repos array
@@ -27,18 +27,18 @@ const KpiStrip = () => {
                     return (
                         <div
                             key={kpi.label}
-                            className="flex flex-col gap-3 border-b border-border/60 px-5 py-10 sm:py-14 lg:border-b-0 lg:border-r lg:last:border-r-0"
+                            className="flex flex-col gap-2 border-b border-border/60 px-4 py-7 odd:border-r sm:gap-3 sm:px-5 sm:py-14 lg:border-b-0 lg:border-r lg:last:border-r-0"
                         >
-                            <p className="display text-[clamp(4rem,9vw,8rem)] tabular-nums text-accent">
+                            <p className="display text-[clamp(2.75rem,9vw,8rem)] tabular-nums text-accent">
                                 {!liveErrored && kpi.prefix}
                                 {liveErrored ? '—' : <NumberTick value={tickValue} />}
                                 {!liveErrored && tickValue != null && kpi.suffix}
                             </p>
-                            <p className="text-lg font-semibold leading-tight text-fg">
+                            <p className="text-sm font-semibold leading-tight text-fg sm:text-lg">
                                 {kpi.unit ? `${kpi.unit} · ` : ''}
                                 {kpi.label}
                             </p>
-                            <p className="max-w-xs text-sm leading-relaxed text-fg-muted">{kpi.detail}</p>
+                            <p className="hidden max-w-xs text-sm leading-relaxed text-fg-muted sm:block">{kpi.detail}</p>
                         </div>
                     );
                 })}

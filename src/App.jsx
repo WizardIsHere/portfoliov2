@@ -10,6 +10,7 @@ import CustomCursor from '#components/CustomCursor.jsx';
 import SectionRail from '#components/SectionRail.jsx';
 import BootSequence from '#components/BootSequence.jsx';
 import ModeTransition from '#components/ModeTransition.jsx';
+import MobileActionBar from '#components/MobileActionBar.jsx';
 import { Analytics, track } from '@vercel/analytics/react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -57,6 +58,7 @@ const App = () => {
         <SectionRail />
         <BootSequence />
         <ModeTransition />
+        <MobileActionBar />
         <Suspense fallback={null}>
             <CommandPalette />
             <Terminal />

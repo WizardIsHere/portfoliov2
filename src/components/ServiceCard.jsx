@@ -27,7 +27,7 @@ const ServiceCard = ({ service, index, wide = false }) => {
                 wide ? 'flex-col md:col-span-2 md:flex-row' : 'flex-col'
             }`}
         >
-            <div className={`overflow-hidden bg-muted ${wide ? 'aspect-video md:aspect-auto md:w-[58%]' : 'aspect-video'}`}>
+            <div className={`overflow-hidden bg-muted ${wide ? 'aspect-[2/1] sm:aspect-video md:aspect-auto md:w-[58%]' : 'aspect-[2/1] sm:aspect-video'}`}>
                 {service.image ? (
                     <img
                         src={service.image}
@@ -42,13 +42,14 @@ const ServiceCard = ({ service, index, wide = false }) => {
                 )}
             </div>
 
-            <div className={`flex flex-1 flex-col gap-4 p-6 sm:p-8 ${wide ? 'md:justify-center' : ''}`}>
+            <div className={`flex flex-1 flex-col gap-3 p-5 sm:gap-4 sm:p-8 ${wide ? 'md:justify-center' : ''}`}>
                 <p className="flex items-center gap-2 text-sm font-semibold text-fg-muted">
                     <span className={`status-dot ${statusStyle.dot}`} />
                     {statusStyle.label}
                 </p>
 
-                <h3 className={`font-bold leading-tight tracking-tight text-fg ${wide ? 'text-4xl' : 'text-2xl'}`}>{service.name}</h3>
+                {/* on phones a poster card already shows the name huge: keep the heading for screen readers only */}
+                <h3 className={`font-bold leading-tight tracking-tight text-fg ${wide ? 'text-4xl' : 'text-2xl'} ${service.image ? '' : 'max-sm:sr-only'}`}>{service.name}</h3>
                 <p className="flex-1 text-base leading-relaxed text-fg-muted">{service.pitch}</p>
 
                 <ul className="mono flex flex-wrap gap-2 text-xs text-fg-muted">

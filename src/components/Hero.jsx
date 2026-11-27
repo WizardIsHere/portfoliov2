@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import gsap from 'gsap';
@@ -16,23 +16,10 @@ dayjs.extend(relativeTime);
 
 const openTerminal = () => window.dispatchEvent(new Event('open-terminal'));
 
-const useUptime = () => {
-    const [seconds, setSeconds] = useState(0);
-    useEffect(() => {
-        const start = performance.now();
-        const id = setInterval(() => setSeconds(Math.floor((performance.now() - start) / 1000)), 1000);
-        return () => clearInterval(id);
-    }, []);
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m}m ${String(s).padStart(2, '0')}s`;
-};
-
 // The status board along the hero's bottom edge. Only rows that have real data
 // are shown: a board full of zeros and dashes reads as broken, not honest.
 const StatusBoard = () => {
     const { status, events, profile: githubProfile } = useGithub();
-    const uptime = useUptime();
 
     const lastPush = events.find((e) => e.type === 'PushEvent');
     const thirtyDaysAgo = dayjs().subtract(30, 'day');
@@ -42,7 +29,7 @@ const StatusBoard = () => {
     const pushes30d = events.filter((e) => e.type === 'PushEvent' && dayjs(e.created_at).isAfter(thirtyDaysAgo)).length;
 
     const items = [
-        { label: 'on this page', value: uptime },
+        { label: 'currently', value: 'Full Stack Developer, Cholamandalam' },
         lastPush && { label: 'last push', value: dayjs(lastPush.created_at).fromNow() },
         status === 'ready' && pushes30d > 0 && { label: 'pushes, 30 days', value: <NumberTick value={pushes30d} /> },
         status === 'ready' &&
@@ -165,6 +152,8 @@ const Hero = () => {
                                     LinkedIn
                                 </a>
                             </Magnetic>
+                            {/* a terminal needs a keyboard: desktop and tablet only */}
+                            <span className="hidden sm:inline-flex">
                             <Magnetic>
                                 <button
                                     type="button"
@@ -176,6 +165,7 @@ const Hero = () => {
                                     <kbd className="hidden rounded border border-border px-1 text-xs sm:inline">`</kbd>
                                 </button>
                             </Magnetic>
+                            </span>
                         </div>
                     </div>
                 </div>

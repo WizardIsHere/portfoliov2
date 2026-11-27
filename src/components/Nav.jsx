@@ -65,13 +65,14 @@ const Nav = () => {
                         className="flex h-11 min-w-11 items-center gap-1.5 rounded-md border border-border px-2.5 text-fg-muted transition-colors hover:border-fg-muted hover:text-fg"
                     >
                         {recruiterMode ? <TerminalSquare size={14} /> : <Briefcase size={14} />}
+                        <span className="text-sm sm:hidden">{recruiterMode ? 'Full site' : 'Recruiter'}</span>
                         <span className="hidden text-sm sm:inline">{recruiterMode ? 'full site' : 'recruiter mode'}</span>
                     </button>
                     <button
                         type="button"
                         onClick={openCommandPalette}
                         aria-label="Open command palette"
-                        className="flex h-11 min-w-11 items-center gap-1.5 rounded-md border border-border px-2.5 text-fg-muted transition-colors hover:border-fg-muted hover:text-fg"
+                        className="hidden h-11 min-w-11 items-center sm:flex gap-1.5 rounded-md border border-border px-2.5 text-fg-muted transition-colors hover:border-fg-muted hover:text-fg"
                     >
                         <Search size={14} />
                         <kbd className="hidden text-xs sm:inline">⌘K</kbd>

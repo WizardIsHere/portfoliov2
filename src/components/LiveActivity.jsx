@@ -145,7 +145,7 @@ const LiveActivity = () => {
                 </h2>
                 <p className="mb-4 text-fg-muted">{noActivity ? 'Recently updated public repositories.' : `${HEATMAP_DAYS} days of public GitHub activity, live.`}</p>
 
-                <div className={`glass rounded-lg p-4 ${noActivity ? 'hidden' : ''}`}>
+                <div className={`glass rounded-lg p-4 max-sm:hidden ${noActivity ? 'hidden' : ''}`}>
                     {status === 'ready' ? (
                         <GithubHeatmap events={events} />
                     ) : (
@@ -196,22 +196,22 @@ const LiveActivity = () => {
                         )}
                         {status === 'ready' && (
                             <>
-                                <ul className={`grid gap-4 ${noActivity ? 'sm:grid-cols-2 lg:grid-cols-3' : ''}`}>
+                                <ul className={`grid gap-2 sm:gap-4 ${noActivity ? 'sm:grid-cols-2 lg:grid-cols-3' : ''}`}>
                                     {repos.slice(0, 6).map((repo) => (
-                                        <li key={repo.id}>
+                                        <li key={repo.id} className="max-sm:[&:nth-child(n+5)]:hidden">
                                             <a
                                                 href={repo.html_url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="group flex min-h-28 flex-col justify-between gap-6 rounded-2xl border border-border bg-surface p-6 transition-transform duration-300 hover:-translate-y-0.5"
+                                                className="group flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 transition-transform duration-300 hover:-translate-y-0.5 sm:min-h-28 sm:flex-col sm:items-stretch sm:gap-6 sm:p-6"
                                             >
-                                                <span className="break-words text-2xl font-bold leading-tight tracking-tight text-fg">{repo.name}</span>
-                                                <span className="flex items-center justify-between text-sm text-fg-muted">
+                                                <span className="min-w-0 break-words text-lg font-bold leading-tight tracking-tight text-fg sm:text-2xl">{repo.name}</span>
+                                                <span className="flex shrink-0 items-center justify-between gap-3 text-sm text-fg-muted">
                                                     <span className="flex items-center gap-1.5">
                                                         <Star size={14} />
                                                         {repo.stargazers_count}
                                                     </span>
-                                                    <span className="font-semibold text-accent group-hover:underline">Open on GitHub ↗</span>
+                                                    <span className="font-semibold text-accent group-hover:underline"><span className="max-sm:sr-only">Open on GitHub </span>↗</span>
                                                 </span>
                                             </a>
                                         </li>
